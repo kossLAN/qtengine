@@ -6,3 +6,5 @@
 /result-qt5
 .envrc
 compile_commands.json
+/config.json
+/BreezeDark.colors

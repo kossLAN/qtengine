@@ -11,6 +11,8 @@
     rev = "9d85d7e7dea2602aa74ec3168955fee69967e92f";
     hash = "sha256-77ERiweF6lumonp2c/124rAoVG6/o9J+Aajhttwtu0w=";
   }) {inherit pkgs;};
+
+  inherit (pkgs.kdePackages) breeze;
 in
   pkgs.mkShell.override {inherit (qtengine) stdenv;} {
     inputsFrom = [qtengine];
@@ -51,7 +53,7 @@ in
     shellHook = ''
       export CMAKE_BUILD_PARALLEL_LEVEL=$(nproc)
       export LD_LIBRARY_PATH=$PWD/debug/lib64
-      export QT_PLUGIN_PATH=$PWD/debug/lib/qt5/plugins:$PWD/debug/lib/qt6/plugins
+      export QT_PLUGIN_PATH=$PWD/debug/lib/qt5/plugins:$PWD/debug/lib/qt6/plugins:${breeze}/${pkgs.qt6Packages.qtbase.qtPluginPrefix}:${breeze.qt5}/${pkgs.libsForQt5.qtbase.qtPluginPrefix}
 
       # Add Qt-related environment variables.
       # https://discourse.nixos.org/t/qt-development-environment-on-a-flake-system/23707/5

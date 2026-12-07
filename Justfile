@@ -37,6 +37,14 @@ debug:
   cmake --build {{builddir}} 
   cmake --install {{builddir}}
 
+preview application *ARGS: debug
+	LD_LIBRARY_PATH="{{absolute_path(debugdir)}}/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+	QT_PLUGIN_PATH="{{absolute_path(debugdir)}}/lib/qt5/plugins:{{absolute_path(debugdir)}}/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}" \
+	QT_QPA_PLATFORMTHEME=qtengine \
+	QT_STYLE_OVERRIDE=qtengine \
+	QTENGINE_CONFIG="{{absolute_path('config.json')}}" \
+	{{application}} {{ARGS}}
+
 release: (configure "release") build
 
 clean:
