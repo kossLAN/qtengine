@@ -14,6 +14,7 @@
 #include <qfont.h>
 #include <qicon.h>
 #include <qloggingcategory.h>
+#include <qnamespace.h>
 #include <qobject.h>
 #include <qpalette.h>
 
@@ -33,6 +34,8 @@ public:
 	[[nodiscard]] const QPalette* palette(Palette type = SystemPalette) const override;
 	[[nodiscard]] const QFont* font(Font type = SystemFont) const override;
 	[[nodiscard]] QVariant themeHint(ThemeHint hint) const override;
+	[[nodiscard]] Qt::ColorScheme colorScheme() const override;
+	void requestColorScheme(Qt::ColorScheme scheme) override;
 	[[nodiscard]] QIcon
 	fileIcon(const QFileInfo& fileInfo, QPlatformTheme::IconOptions iconOptions = {}) const override;
 
@@ -56,6 +59,7 @@ private:
 	QFont mFixedFont;
 	QFont mFont;
 	std::optional<QPalette> mPalette;
+	Qt::ColorScheme mRequestedColorScheme = Qt::ColorScheme::Unknown;
 	bool mUpdate = false;
 	QString mDialogThemeName;
 	std::unique_ptr<QPlatformTheme> mDialogTheme;

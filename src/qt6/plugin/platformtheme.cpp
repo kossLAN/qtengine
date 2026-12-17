@@ -43,6 +43,7 @@
 #include <qobject.h>
 #include <qobjectdefs.h>
 #include <qpalette.h>
+#include <qrgb.h>
 #include <qstandardpaths.h>
 #include <qstring.h>
 #include <qstringlist.h>
@@ -160,6 +161,24 @@ QVariant PlatformTheme::themeHint(QPlatformTheme::ThemeHint hint) const {
 	}
 }
 
+Qt::ColorScheme PlatformTheme::colorScheme() const {
+	if (this->mRequestedColorScheme != Qt::ColorScheme::Unknown) return this->mRequestedColorScheme;
+	if (!this->mPalette) return this->QGenericUnixTheme::colorScheme();
+
+	const int windowBackgroundGray = qGray(this->mPalette->window().color().rgb());
+	if (windowBackgroundGray < 192) return Qt::ColorScheme::Dark;
+
+	return Qt::ColorScheme::Light;
+}
+
+void PlatformTheme::requestColorScheme(Qt::ColorScheme scheme) {
+	if (scheme == this->mRequestedColorScheme) return;
+
+	this->QGenericUnixTheme::requestColorScheme(scheme);
+	this->mRequestedColorScheme = scheme;
+	QWindowSystemInterface::handleThemeChange();
+}
+
 QIcon PlatformTheme::fileIcon(
     const QFileInfo& fileInfo,
     QPlatformTheme::IconOptions iconOptions
@@ -237,13 +256,15 @@ void PlatformTheme::applySettings() {
 	}
 
 	if (this->mUpdate) {
+		QWindowSystemInterface::handleThemeChange();
+
 		if (!qobject_cast<QApplication*>(QCoreApplication::instance())) return;
 
 		if (cfg.iconTheme != this->mIconThemeName && !QIconLoader::instance()->hasUserTheme()) {
 			QIconLoader::instance()->updateSystemTheme();
 			KIconLoader::global()->newIconLoader();
 		}
-		QWindowSystemInterface::handleThemeChange();
+
 		QApplication::setFont(this->mFont);
 
 		for (QWidget* w: QApplication::allWidgets()) {

@@ -16,7 +16,6 @@
 #include <qloggingcategory.h>
 #include <qnamespace.h>
 #include <qstring.h>
-#include <qstringview.h>
 #include <qtenvironmentvariables.h>
 
 Q_LOGGING_CATEGORY(logConfigManager, "qtengine.configmanager", QtWarningMsg)
